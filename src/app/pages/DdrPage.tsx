@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { DdrChatbot, type DdrContext } from '@/features/ddr-chatbot';
 import { useSurveyStore } from '@/features/survey';
 
 export function DdrPage() {
   const order = useSurveyStore((s) => s.order);
   const status = useSurveyStore((s) => s.status);
   const loadSample = useSurveyStore((s) => s.loadSample);
+  const wells = useSurveyStore((s) => s.wells);
 
   const [userSelectedWell, setUserSelectedWell] = useState<string | null>(null);
   const [reportDate, setReportDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
@@ -17,6 +19,32 @@ export function DdrPage() {
     userSelectedWell && order.includes(userSelectedWell)
       ? userSelectedWell
       : order[0] ?? 'L1';
+
+  // Compute depth from active well survey data if available
+  const activeWellObj = wells[selectedWell];
+  const maxActualMd = activeWellObj?.actual?.length
+    ? activeWellObj.actual[activeWellObj.actual.length - 1]?.md
+    : undefined;
+  const maxPlanMd = activeWellObj?.plan?.length
+    ? activeWellObj.plan[activeWellObj.plan.length - 1]?.md
+    : undefined;
+  const currentDepthVal = maxActualMd ?? maxPlanMd;
+  const currentDepthDisplay =
+    currentDepthVal !== undefined ? `${currentDepthVal.toFixed(1)} ft MD` : '— ft MD';
+
+  const ddrContext: DdrContext = {
+    well: selectedWell,
+    reportDate,
+    currentDepth: currentDepthDisplay,
+    footage24h: '0.0 ft / day',
+    currentOperation: 'Standby / Routine',
+    safetyIncidents: '0 Anomalies',
+    hasActivityLog: false,
+    hasTimeBreakdown: false,
+    hasMudProperties: false,
+    hasBhaSummary: false,
+    depthUnit: 'ft',
+  };
 
   return (
     <div className="module-page" style={{ padding: '16px 20px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -113,7 +141,8 @@ export function DdrPage() {
             Current Depth
           </span>
           <div style={{ font: '700 1.25rem var(--f-mono)', color: 'var(--ink)', marginTop: '4px' }}>
-            — <span style={{ fontSize: '0.8rem', fontWeight: 'normal', color: 'var(--muted)' }}>ft MD</span>
+            {currentDepthVal !== undefined ? currentDepthVal.toFixed(1) : '—'}{' '}
+            <span style={{ fontSize: '0.8rem', fontWeight: 'normal', color: 'var(--muted)' }}>ft MD</span>
           </div>
         </div>
 
@@ -242,6 +271,9 @@ export function DdrPage() {
           </section>
         </div>
       </div>
+
+      {/* DDR AI Assistant Floating Chatbot */}
+      <DdrChatbot context={ddrContext} />
     </div>
   );
 }
