@@ -2,8 +2,8 @@ import { Fragment, type ReactNode } from 'react';
 import type { AuthRuntime, AuthService, AuthUser, Role } from './types';
 
 /**
- * Local-development and test stand-in for Entra ID. env.ts refuses it in production builds.
- * The token it returns is meaningless; a real API must reject it.
+ * Local-development, test, and mock-configured stand-in for Entra ID.
+ * The token it returns is a placeholder for mock-auth setups.
  */
 export function createMockAuthService(role: Role, overrides: Partial<AuthUser> = {}): AuthService {
   const signedIn: AuthUser = {

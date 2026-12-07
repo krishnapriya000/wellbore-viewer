@@ -18,7 +18,7 @@ The full setup (app registrations, roles, guests, Conditional Access, API valida
 | `src/main.tsx`                  | Initialises MSAL and handles the redirect **before** React renders                 |
 | `src/shared/auth/msalConfig.ts` | Authority, redirect URIs, sessionStorage cache, PII-free logging                   |
 | `src/shared/auth/entraAuth.tsx` | `AuthService` over MSAL; silent token → redirect on `InteractionRequiredAuthError` |
-| `src/shared/auth/mockAuth.tsx`  | Same interface for local dev and tests; refused in production builds               |
+| `src/shared/auth/mockAuth.tsx`  | Same interface for local dev, tests, and mock-auth builds                          |
 | `src/shared/auth/useAuth.ts`    | `useAuth()` → `user`, `can(permission)`, `hasRole`, `signOut`                      |
 | `src/shared/auth/roles.ts`      | Permission → role map (single place to change)                                     |
 | `src/shared/api/http.ts`        | Attaches the bearer token, correlation id, validates responses                     |
@@ -28,4 +28,4 @@ The full setup (app registrations, roles, guests, Conditional Access, API valida
 - Never store tokens yourself; MSAL owns the cache.
 - Never read the access token's claims in the SPA. Roles for the UI come from the ID token (or `GET /api/me`).
 - Never use `username`/`email` as a key. Use `tenantId` + `id` (`tid` + `oid`).
-- Mock mode is for local development only; CI builds with `VITE_AUTH_MODE=entra`.
+- Mock mode can be configured with `VITE_AUTH_MODE=mock`; CI builds with `VITE_AUTH_MODE=entra`.

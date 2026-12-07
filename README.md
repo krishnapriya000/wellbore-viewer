@@ -47,5 +47,5 @@ docs/           ARCHITECTURE · AUTH · MIGRATION · QUALITY
 
 - No MSAL import outside `src/shared/auth` (ESLint `no-restricted-imports`).
 - Features import each other only through `@/features/<name>` (ESLint).
-- `VITE_AUTH_MODE=mock` fails a production build (`src/shared/config/env.ts`).
+- `VITE_AUTH_MODE=mock` is supported for mock-auth builds (`src/shared/config/env.ts`).
 - No high-severity `npm audit` findings; zero lint warnings; coverage gate on domain code.

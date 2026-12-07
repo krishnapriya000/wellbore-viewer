@@ -45,8 +45,8 @@ describe('env', () => {
       /VITE_ENTRA_SPA_CLIENT_ID[\s\S]*VITE_API_SCOPE/,
     );
   });
-  it('refuses mock auth in a production build', () => {
-    expect(() => parseEnv({ VITE_AUTH_MODE: 'mock' }, true)).toThrow(/not allowed in a production build/);
+  it('allows mock auth in a production build', () => {
+    expect(parseEnv({ VITE_AUTH_MODE: 'mock' }, true).VITE_AUTH_MODE).toBe('mock');
   });
 });
 

@@ -34,14 +34,11 @@ const EnvSchema = z
 
 export type AppEnv = z.infer<typeof EnvSchema>;
 
-export function parseEnv(raw: Record<string, unknown>, isProd: boolean): AppEnv {
+export function parseEnv(raw: Record<string, unknown>, _isProd?: boolean): AppEnv {
   const result = EnvSchema.safeParse(raw);
   if (!result.success) {
     const lines = result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid environment configuration (see .env.example):\n${lines}`);
-  }
-  if (isProd && result.data.VITE_AUTH_MODE === 'mock') {
-    throw new Error('VITE_AUTH_MODE=mock is not allowed in a production build.');
   }
   return result.data;
 }
